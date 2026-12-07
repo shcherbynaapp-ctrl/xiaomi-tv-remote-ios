@@ -3,6 +3,7 @@ import StoreKit
 
 /// When to ask for a rating.
 ///
+/// A "launch" is a cold start or a return from the background.
 /// From the 2nd launch, once the remote has really been used in this session
 /// (a "happy moment"). If the person taps "Not now", we ask again later with
 /// growing gaps (3, 5, 8, 12, 20 launches, at least a day apart). After
@@ -49,6 +50,12 @@ enum ReviewPolicy {
     }
 
     static func finish() { UserDefaults.standard.set(true, forKey: doneKey) }
+
+    /// The app's App Store page with the "Write a Review" sheet open.
+    /// Unlike `requestReview()`, this always works: Apple's system prompt is
+    /// silently skipped if the person already rated the app or it was shown
+    /// 3 times in the last 365 days.
+    static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6841501117?action=write-review")!
 }
 
 struct ReviewPromptView: View {
