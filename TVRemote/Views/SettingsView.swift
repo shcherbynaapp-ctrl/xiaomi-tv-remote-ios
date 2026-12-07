@@ -4,7 +4,6 @@ import StoreKit
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.requestReview) private var requestReview
     @Environment(\.openURL) private var openURL
 
     @AppStorage("volumeButtons") private var volumeButtons = true
@@ -154,9 +153,10 @@ struct SettingsView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { model.showDevices = true }
             }
             RowDivider()
-            LinkRow(icon: "star.fill", tint: Color.yellow, title: L("Оценить приложение")) {
+            LinkRow(icon: "star.fill", tint: Color.yellow, title: L("Оценить приложение"), external: true) {
                 ReviewPolicy.finish()
-                requestReview()
+                AppAnalytics.log("settings_rate")
+                openURL(ReviewPolicy.writeReviewURL)
             }
             RowDivider()
             LinkRow(icon: "questionmark.bubble.fill", tint: Color.green, title: L("Поддержка"), external: true) {

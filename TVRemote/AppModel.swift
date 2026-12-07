@@ -209,6 +209,9 @@ final class AppModel: ObservableObject {
         if key == .power { withAnimation(.spring()) { isOn.toggle() } }
     }
 
+    /// Start counting presses again: called each time the app comes back from the background.
+    func startNewSession() { sessionPresses = 0 }
+
     func longPress(_ key: TVKey, began: Bool) {
         if began { Haptics.heavy(enabled: hapticsOn) }
         remote?.send(key, direction: began ? .startLong : .endLong)

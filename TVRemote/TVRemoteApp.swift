@@ -9,6 +9,7 @@ struct TVRemoteApp: App {
         ReviewPolicy.registerLaunch()
     }
     @Environment(\.scenePhase) private var scenePhase
+    @State private var wasInBackground = false
 
     var body: some Scene {
         WindowGroup {
@@ -19,8 +20,18 @@ struct TVRemoteApp: App {
         }
         .onChange(of: scenePhase) { phase in
             switch phase {
-            case .active: model.reconnectIfNeeded()
-            case .background: model.disconnect()
+            case .active:
+                if wasInBackground {
+                    // Coming back from the background is a new visit: the app usually
+                    // stays in memory, so cold launches alone would almost never count.
+                    wasInBackground = false
+                    ReviewPolicy.registerLaunch()
+                    model.startNewSession()
+                }
+                model.reconnectIfNeeded()
+            case .background:
+                wasInBackground = true
+                model.disconnect()
             default: break
             }
         }
