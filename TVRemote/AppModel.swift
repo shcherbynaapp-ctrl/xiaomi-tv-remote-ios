@@ -228,24 +228,6 @@ final class AppModel: ObservableObject {
         return true
     }
 
-    /// For the temporary HDMI test (TestFlight only).
-    func sendRaw(code: Int, long: Bool = false) {
-        Haptics.tap(enabled: hapticsOn)
-        if long {
-            remote?.send(code: code, direction: .startLong)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
-                self?.remote?.send(code: code, direction: .endLong)
-            }
-        } else {
-            remote?.send(code: code)
-        }
-    }
-
-    func openLink(_ link: String) {
-        Haptics.tap(enabled: hapticsOn)
-        remote?.openLink(link)
-    }
-
     func open(_ app: TVApp) {
         Haptics.tap(enabled: hapticsOn)
         remote?.openLink(app.link)

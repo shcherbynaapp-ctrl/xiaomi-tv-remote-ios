@@ -94,14 +94,9 @@ final class RemoteSession {
     // MARK: Commands
 
     func send(_ key: TVKey, direction: KeyDirection = .short) {
-        send(code: key.rawValue, direction: direction)
-    }
-
-    /// Any Android key code, also ones the app has no `TVKey` for.
-    func send(code: Int, direction: KeyDirection = .short) {
         sendMessage { w in
             w.message(F.keyInject) { k in
-                k.int(1, code)
+                k.int(1, key.rawValue)
                 k.int(2, direction.rawValue)
             }
         }
