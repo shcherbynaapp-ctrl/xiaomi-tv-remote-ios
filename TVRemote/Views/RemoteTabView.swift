@@ -29,6 +29,8 @@ struct RemoteTabView: View {
                 Rocker(title: "CH", up: .channelUp, down: .channelDown, upIcon: "chevron.up", downIcon: "chevron.down")
             }
             .frame(height: compact ? 112 : 132)
+
+            MediaKeysRow(spacing: 12)
         }
     }
 

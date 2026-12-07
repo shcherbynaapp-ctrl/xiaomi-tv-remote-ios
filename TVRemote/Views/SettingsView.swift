@@ -347,7 +347,7 @@ private struct AccentPicker: View {
     @Binding var selection: String
 
     var body: some View {
-        HStack(spacing: 16) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 14) {
             ForEach(Accent.allCases) { accent in
                 let selected = selection == accent.rawValue
                 Button {
@@ -363,6 +363,8 @@ private struct AccentPicker: View {
                             .scaleEffect(selected ? 1.08 : 1)
                         Text(accent.title)
                             .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                             .foregroundStyle(selected ? Neon.ink : Neon.muted)
                     }
                 }
