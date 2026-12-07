@@ -46,15 +46,15 @@ jobs:
           echo "BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" >> "$GITHUB_ENV"
 
       - name: Take screens on the smallest and the largest iPhone
-        timeout-minutes: 20
+        timeout-minutes: 30
         continue-on-error: true
         run: |
           out="$RUNNER_TEMP/out"; mkdir -p "$out"
           runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS']; print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['identifier'])")
           devtypes=$(xcrun simctl list devicetypes -j)
           pick() { echo "$devtypes" | python3 -c "import json,sys; names=sys.argv[1:]; d={x['name']:x['identifier'] for x in json.load(sys.stdin)['devicetypes']}; print(next((d[n] for n in names if n in d),''))" "$@"; }
-          for size in small big; do
-            if [ $size = small ]; then dt=$(pick "iPhone SE (3rd generation)" "iPhone SE (2nd generation)" "iPhone 16e"); else dt=$(pick "iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 16 Plus"); fi
+          for size in small mid big; do
+            if [ $size = small ]; then dt=$(pick "iPhone SE (3rd generation)" "iPhone SE (2nd generation)" "iPhone 16e"); elif [ $size = mid ]; then dt=$(pick "iPhone 17" "iPhone 16"); else dt=$(pick "iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 16 Plus"); fi
             udid=$(xcrun simctl create $size "$dt" "$runtime")
             echo "$size: $dt $runtime" | tee -a "$out/device.txt"
             xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
