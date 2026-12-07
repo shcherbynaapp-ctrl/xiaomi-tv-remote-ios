@@ -6,14 +6,18 @@ import StoreKit
 /// A "launch" is a cold start or a return from the background.
 /// From the 2nd launch, once the remote has really been used in this session
 /// (a "happy moment"). If the person taps "Not now", we ask again later with
-/// growing gaps (3, 5, 8, 12, 20 launches, at least a day apart). After
-/// "Rate" we stop asking.
+/// growing gaps (3, 5, 8, 12, 20 launches, at least a day apart).
+/// After "Rate" we hand over to Apple's prompt, but we can't tell whether it
+/// actually appeared (iOS skips it silently after 3 prompts a year or once the
+/// person has rated), so we ask again after a long pause, at most 3 times.
 enum ReviewPolicy {
     private static let launchesKey = "launchCount"
     private static let doneKey = "reviewPromptDone"
     private static let nextKey = "reviewPromptNextLaunch"
     private static let askedKey = "reviewPromptAsked"
     private static let lastKey = "reviewPromptLastDate"
+    private static let ratedKey = "reviewPromptRateTaps"
+    private static let notBeforeKey = "reviewPromptNotBefore"
     private static let gaps = [3, 5, 8, 12, 20]
 
     /// Button presses in one session before we ask.
@@ -31,6 +35,7 @@ enum ReviewPolicy {
         let next = d.object(forKey: nextKey) as? Int ?? 2
         guard d.integer(forKey: launchesKey) >= next else { return false }
         if let last = d.object(forKey: lastKey) as? Date, Date().timeIntervalSince(last) < 20 * 3600 { return false }
+        if let notBefore = d.object(forKey: notBeforeKey) as? Date, Date() < notBefore { return false }
         return true
     }
 
@@ -49,6 +54,21 @@ enum ReviewPolicy {
         }
     }
 
+    /// "Rate" in our prompt: Apple's prompt may or may not appear, so don't stop
+    /// for good. Ask again after 30 launches and at least 60 days; stop after 3 taps.
+    static func rateTapped() {
+        let d = UserDefaults.standard
+        let taps = d.integer(forKey: ratedKey) + 1
+        d.set(taps, forKey: ratedKey)
+        if taps >= 3 {
+            d.set(true, forKey: doneKey)
+        } else {
+            d.set(d.integer(forKey: launchesKey) + 30, forKey: nextKey)
+            d.set(Date().addingTimeInterval(60 * 24 * 3600), forKey: notBeforeKey)
+        }
+    }
+
+    /// The person opened the App Store review page: stop asking.
     static func finish() { UserDefaults.standard.set(true, forKey: doneKey) }
 
     /// The app's App Store page with the "Write a Review" sheet open.

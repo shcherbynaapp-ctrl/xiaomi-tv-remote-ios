@@ -39,15 +39,27 @@ struct TouchpadTabView: View {
                 }
             }
 
-            HStack(spacing: 10) {
-                media(.rewind, "backward.fill")
-                media(.playPause, "playpause.fill", glow: Neon.magenta)
-                media(.fastForward, "forward.fill")
-                media(.tvInput, "rectangle.portrait.and.arrow.right")
-            }
-            // Playback controls keep their order in every language (Apple HIG).
-            .environment(\.layoutDirection, .leftToRight)
+            MediaKeysRow()
         }
+    }
+
+}
+
+/// Rewind, play/pause and fast-forward.
+/// (No TV input key: most Google TV sets, Xiaomi included, ignore KEYCODE_TV_INPUT.)
+/// Shown on the remote and on the touchpad.
+struct MediaKeysRow: View {
+    @EnvironmentObject var model: AppModel
+    var spacing: CGFloat = 10
+
+    var body: some View {
+        HStack(spacing: spacing) {
+            media(.rewind, "backward.fill")
+            media(.playPause, "playpause.fill", glow: Neon.magenta)
+            media(.fastForward, "forward.fill")
+        }
+        // Playback controls keep their order in every language (Apple HIG).
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private func media(_ key: TVKey, _ icon: String, glow: Color = Neon.cyan) -> some View {

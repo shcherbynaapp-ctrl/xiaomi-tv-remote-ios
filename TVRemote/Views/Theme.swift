@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Accent colour chosen in Settings. The whole UI is rebuilt when it changes.
 enum Accent: String, CaseIterable, Identifiable {
-    case cyan, mint, pink, gold
+    case cyan, mint, pink, gold, violet, orange, red, blue
     var id: String { rawValue }
 
     static var current: Accent {
@@ -15,6 +15,10 @@ enum Accent: String, CaseIterable, Identifiable {
         case .mint: return Color(red: 0.25, green: 1.0, blue: 0.62)
         case .pink: return Color(red: 1.0, green: 0.45, blue: 0.78)
         case .gold: return Color(red: 1.0, green: 0.8, blue: 0.3)
+        case .violet: return Color(red: 0.72, green: 0.55, blue: 1.0)
+        case .orange: return Color(red: 1.0, green: 0.6, blue: 0.25)
+        case .red: return Color(red: 1.0, green: 0.38, blue: 0.4)
+        case .blue: return Color(red: 0.38, green: 0.62, blue: 1.0)
         }
     }
 
@@ -24,6 +28,10 @@ enum Accent: String, CaseIterable, Identifiable {
         case .mint: return L("Мята")
         case .pink: return L("Розовый")
         case .gold: return L("Золото")
+        case .violet: return L("Фиолетовый")
+        case .orange: return L("Оранжевый")
+        case .red: return L("Красный")
+        case .blue: return L("Синий")
         }
     }
 }
