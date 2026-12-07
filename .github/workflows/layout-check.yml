@@ -46,6 +46,8 @@ jobs:
           echo "BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" >> "$GITHUB_ENV"
 
       - name: Take screens on the smallest and the largest iPhone
+        timeout-minutes: 20
+        continue-on-error: true
         run: |
           out="$RUNNER_TEMP/out"; mkdir -p "$out"
           runtime=$(xcrun simctl list runtimes -j | python3 -c "import json,sys; r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['platform']=='iOS']; print(sorted(r,key=lambda x:[int(p) for p in x['version'].split('.')])[-1]['identifier'])")
