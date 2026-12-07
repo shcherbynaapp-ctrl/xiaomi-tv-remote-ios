@@ -51,6 +51,7 @@ struct MoreTabView: View {
                 }
                 .stagger(10, appeared)
 
+                if HDMITest.isOn { HDMITestPanel() }
             }
             .padding(.bottom, 12)
         }
