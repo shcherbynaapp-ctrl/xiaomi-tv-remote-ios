@@ -45,7 +45,8 @@ struct TouchpadTabView: View {
 
 }
 
-/// Rewind, play/pause, fast-forward and the TV input (source) picker.
+/// Rewind, play/pause and fast-forward.
+/// (No TV input key: most Google TV sets, Xiaomi included, ignore KEYCODE_TV_INPUT.)
 /// Shown on the remote and on the touchpad.
 struct MediaKeysRow: View {
     @EnvironmentObject var model: AppModel
@@ -56,8 +57,6 @@ struct MediaKeysRow: View {
             media(.rewind, "backward.fill")
             media(.playPause, "playpause.fill", glow: Neon.magenta)
             media(.fastForward, "forward.fill")
-            media(.tvInput, "cable.connector.horizontal")
-                .accessibilityLabel(L("Источник"))
         }
         // Playback controls keep their order in every language (Apple HIG).
         .environment(\.layoutDirection, .leftToRight)
