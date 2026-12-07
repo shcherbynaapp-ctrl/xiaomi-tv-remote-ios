@@ -5,16 +5,27 @@ struct RemoteTabView: View {
     @Environment(\.compactLayout) private var compact
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            content
+        GeometryReader { geo in
+            ScrollView(showsIndicators: false) {
+                content(dpadLimit: dpadLimit(forHeight: geo.size.height))
+            }
+            .scrollDisabled(!compact)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollDisabled(!compact)
-        .scrollBounceBehavior(.basedOnSize)
     }
 
-    private var content: some View {
+    /// The D-pad gives up size first so every row fits on short screens (iPhone SE).
+    private func dpadLimit(forHeight height: CGFloat) -> CGFloat {
+        let spacing: CGFloat = compact ? 12 : 18
+        let key: CGFloat = compact ? 44 : 52
+        let rockers: CGFloat = compact ? 112 : 132
+        let rows = 4 + spacing * 3 + key * 2 + rockers + 8
+        return max(170, height - rows)
+    }
+
+    private func content(dpadLimit: CGFloat) -> some View {
         VStack(spacing: compact ? 12 : 18) {
-            DPadView()
+            DPadView(maxSize: dpadLimit)
                 .padding(.top, 4)
 
             HStack(spacing: 12) {
@@ -41,6 +52,7 @@ struct RemoteTabView: View {
 }
 
 struct DPadView: View {
+    var maxSize: CGFloat = .infinity
     @EnvironmentObject var model: AppModel
     @Environment(\.compactLayout) private var compact
     @State private var hue = 0.0
@@ -94,7 +106,7 @@ struct DPadView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: compact ? 220 : 290)
+        .frame(maxWidth: min(maxSize, compact ? 220 : 290))
         // The arrows are physical directions on the TV: keep them in place in Arabic, Hebrew and Urdu.
         .environment(\.layoutDirection, .leftToRight)
         .onAppear {

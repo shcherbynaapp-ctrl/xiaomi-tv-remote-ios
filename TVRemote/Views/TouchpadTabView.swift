@@ -56,7 +56,8 @@ struct MediaKeysRow: View {
             media(.rewind, "backward.fill")
             media(.playPause, "playpause.fill", glow: Neon.magenta)
             media(.fastForward, "forward.fill")
-            media(.tvInput, "rectangle.portrait.and.arrow.right")
+            media(.tvInput, "cable.connector.horizontal")
+                .accessibilityLabel(L("Источник"))
         }
         // Playback controls keep their order in every language (Apple HIG).
         .environment(\.layoutDirection, .leftToRight)

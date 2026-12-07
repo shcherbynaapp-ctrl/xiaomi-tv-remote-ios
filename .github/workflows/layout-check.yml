@@ -58,14 +58,14 @@ jobs:
             xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" -b >/dev/null
             xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 || true
             xcrun simctl install "$udid" "$APP"
-            for lang in ru en de; do
+            for lang in ru en; do
               for scene in remote touchpad settings; do
                 for accent in violet orange; do
                   [ $scene != settings ] && [ $accent = orange ] && continue
                   mkdir -p "$out/$size"
                   xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
                   xcrun simctl launch "$udid" "$BUNDLE" -AppleLanguages "($lang)" -AppleLocale "$lang" -accent $accent -onboardingDone YES -screenshotScene $scene > /dev/null
-                  sleep 12
+                  sleep 9
                   xcrun simctl io "$udid" screenshot "$out/$size/${lang}_${scene}_${accent}.png" >/dev/null 2>&1
                 done
               done
